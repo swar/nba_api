@@ -37,9 +37,11 @@ class NBAStatsScheduleLeagueV2Parser:
 
     def get_weeks_data(self):
         tmp = self.nba_dict["leagueSchedule"]
+        week_fields = self.get_weeks_headers()[2:]
         return [
-            [tmp["leagueId"], tmp["seasonYear"]] + list(x.values())
-            for x in tmp["weeks"]
+            [tmp["leagueId"], tmp["seasonYear"]]
+            + [week.get(field) for field in week_fields]
+            for week in tmp["weeks"]
         ]
 
     def get_games_headers(self):
