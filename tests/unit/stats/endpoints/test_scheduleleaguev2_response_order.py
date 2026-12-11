@@ -74,3 +74,22 @@ def test_scheduleleaguev2int_exposes_broadcaster_list():
 
     assert endpoint.broadcaster_list.get_dict() == endpoint.data_sets[2].get_dict()
     assert endpoint.broadcaster_list.get_dict()["data"]
+
+
+@pytest.mark.parametrize("endpoint_class", [ScheduleLeagueV2, ScheduleLeagueV2Int])
+def test_schedule_week_fields_are_matched_by_name(endpoint_class):
+    payload = deepcopy(SCHEDULELEAGUEV2_2020_21)
+    schedule = payload["leagueSchedule"]
+    if endpoint_class is ScheduleLeagueV2Int:
+        schedule["broadcasterList"] = [{"broadcasterId": 1234}]
+
+    second_week = schedule["weeks"][1]
+    schedule["weeks"][1] = dict(reversed(second_week.items()))
+
+    endpoint = load_endpoint(endpoint_class, payload)
+
+    assert endpoint.get_normalized_dict()["SeasonWeeks"][1] == {
+        "leagueId": schedule["leagueId"],
+        "seasonYear": schedule["seasonYear"],
+        **second_week,
+    }
